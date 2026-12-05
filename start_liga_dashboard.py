@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent
-PYTHON = BASE_DIR / ".runtime" / "python312" / "python.exe"
+PYTHON = sys.executable
 LOG_DIR = BASE_DIR / "logs"
 STDOUT_LOG = LOG_DIR / "liga_dashboard_stdout.log"
 STDERR_LOG = LOG_DIR / "liga_dashboard_stderr.log"

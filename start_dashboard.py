@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent
-PYTHON = BASE_DIR / ".runtime" / "python312" / "python.exe"
+PYTHON = sys.executable
 LOG_DIR = BASE_DIR / "logs"
 STDOUT_LOG = LOG_DIR / "streamlit_stdout.log"
 STDERR_LOG = LOG_DIR / "streamlit_stderr.log"

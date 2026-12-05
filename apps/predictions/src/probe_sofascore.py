@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 BASE_URL = "https://www.sofascore.com"
 API_URL = "https://api.sofascore.com/api/v1"
 BASE_DIR = Path(__file__).resolve().parents[1]
-OUT_DIR = BASE_DIR / "files" / "00_cache" / "sofascore_probe"
+OUT_DIR = BASE_DIR / "experiments" / "sofascore" / "output"
 
 
 async def fetch_json(context, url, referer):

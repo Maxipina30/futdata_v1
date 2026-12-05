@@ -17,3 +17,13 @@ files/sofascore_pipeline/cache/
 logs/
 streamlit_*.log
 .claude/
+
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+.DS_Store
+Thumbs.db
+apps/predictions/experiments/sofascore/output/
+# Local prediction caches. Existing tracked reference snapshots are preserved.
+apps/predictions/files/00_cache/
+apps/predictions/files/sofascore_pipeline/cache/

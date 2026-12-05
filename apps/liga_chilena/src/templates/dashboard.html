@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FutData | Liga de Primera 2026</title>
+<style>
+:root{color-scheme:light;--ink:#142620;--muted:#52655a;--line:#d9e3d9;--paper:#f4f6ef;--white:#fff;--accent:#c6f36d;--dark:#14362a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--dark);color:#fff;padding:28px max(22px,calc((100vw - 1120px)/2)) 36px;border-bottom:6px solid var(--accent)}
+.brand{font-size:15px;font-weight:800;letter-spacing:.08em;color:var(--accent)}h1{font-size:clamp(34px,7vw,70px);letter-spacing:-.055em;line-height:1;margin:18px 0 10px}header p{margin:0;color:#d3e4d8}
+main{max-width:1164px;margin:auto;padding:22px;display:grid;gap:22px}section{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+h2{font-size:24px;letter-spacing:-.03em;margin:0 0 10px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;flex-wrap:wrap}
+label{display:grid;gap:4px;color:var(--muted);font-weight:650;font-size:13px}select,input{font:inherit;color:var(--ink);border:1px solid #a9bbad;border-radius:8px;padding:8px 10px;background:white;min-width:0;width:100%}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0 14px}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.stat{background:#eff6e7;border-radius:9px;padding:9px}.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stat span,.note{color:var(--muted);font-size:12px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:8px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}td.num{text-align:right;font-variant-numeric:tabular-nums}tr.featured{background:#eaf6d8;font-weight:700}button.team{font:inherit;color:#155d41;text-align:left;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.form{display:inline-grid;place-items:center;font-weight:700;font-size:12px;width:22px;height:22px;border-radius:6px}.G{background:#def2bd;color:#263e12}.E{background:#f2ecd6;color:#5d4b21}.P{background:#f5dddd;color:#7b2323}
+footer{color:var(--muted);font-size:13px;padding-bottom:12px}a{color:#155d41}:focus-visible{outline:3px solid #087c53;outline-offset:2px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}@media(max-width:480px){main{padding:12px;gap:12px}section{padding:12px}.grid{gap:12px}.stats{grid-template-columns:repeat(2,1fr)}}
+
+[hidden]{display:none!important}.analysis-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.analysis-nav button{background:#edf1e8;color:var(--ink);font:inherit;font-weight:650;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.analysis-nav button[aria-pressed="true"]{background:var(--dark);color:white;border-color:var(--dark)}
+.analysis-controls{display:flex;flex-wrap:wrap;gap:12px}.analysis-controls label{min-width:125px;max-width:100%}
+.filter-group{display:flex;flex-wrap:wrap;gap:12px}.context{color:var(--muted);margin:2px 0 12px;max-width:76ch}
+.plot{width:100%;min-width:0}.chart-grid,.reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.chart-grid>section:first-child,.reference-grid>section:last-child{grid-column:1/-1}.chart-grid>section{min-width:0}
+.pitch{display:grid;gap:13px;background:repeating-linear-gradient(#144f39 0 45px,#195840 45px 90px);padding:20px;border:2px solid #80af96;border-radius:12px;margin:12px 0;color:white}
+.pitch-line{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.pitch-player{display:grid;text-align:center;background:#10392e;color:#fff;padding:6px 10px;border:1px solid #7ea38f;border-radius:6px;font-size:.85rem}
+.pitch-player small{color:#cfdfd1}
+@media(max-width:800px){.chart-grid,.reference-grid{grid-template-columns:1fr}.analysis-controls label{min-width:110px}}
+</style>
+</head>
+<body>
+<header><div class="brand">FUTDATA</div><h1>Liga de Primera</h1><p>Temporada 2026 · Fecha __ROUND__ · __MATCH_COUNT__ partidos</p></header>
+<main>
+<section aria-label="Vistas de análisis">
+<nav class="analysis-nav" aria-label="Vistas del dashboard">
+<button type="button" data-view="impacto" aria-pressed="true">+/− Liga</button>
+<button type="button" data-view="ofensivo" aria-pressed="false">Ofensivo</button>
+<button type="button" data-view="produccion" aria-pressed="false">Producción</button>
+<button type="button" data-view="comparador" aria-pressed="false">Comparador y similares</button>
+<button type="button" data-view="goles" aria-pressed="false">Goles por minuto</button>
+<button type="button" data-view="sustituciones" aria-pressed="false">Sustituciones</button>
+<button type="button" data-view="scouting" aria-pressed="false">Infravalorados</button>
+<button type="button" data-view="xi" aria-pressed="false">Mejor XI</button>
+<button type="button" data-view="equipos" aria-pressed="false">Equipos y jugadores</button>
+</nav>
+<div class="analysis-controls">
+<div id="common-filters" class="filter-group">
+<label>Equipo<select id="analysis-team"></select></label>
+<label id="cohort-role">Posición<select id="analysis-role"></select></label>
+<label id="cohort-min">Minutos mínimos<input id="analysis-min" type="number" min="0" step="45" value="270"></label>
+</div>
+<label id="shot-filter" hidden>Tiros mínimos<input id="shots-min" type="number" min="1" value="3"></label>
+<label id="subs-filter" hidden>Entradas mínimas<input id="subs-min" type="number" min="1" value="2"></label>
+<div id="compare-filters" class="filter-group" hidden>
+<label>Posición<select id="compare-role"></select></label>
+<label>Jugador de referencia<select id="compare-a"></select></label>
+<label>Jugador a comparar<select id="compare-b"></select></label>
+</div>
+<label id="xi-filter" hidden>Minutos mínimos para el XI<input id="xi-min" type="number" min="0" step="45" value="450"></label>
+</div>
+</section>
+<div id="charts" class="chart-grid"></div>
+<div id="teams" class="reference-grid" hidden>
+<div class="grid" style="display:contents">
+<section aria-labelledby="league-title"><h2 id="league-title">Tabla por resultados</h2><div class="scroll"><table><thead><tr><th scope="col">Equipo</th><th scope="col">PJ</th><th scope="col">GF</th><th scope="col">GC</th><th scope="col">DG</th><th scope="col">Pts.</th></tr></thead><tbody id="standings"></tbody></table></div><p class="note">Puntos calculados a partir de los marcadores. Orden por puntos, diferencia de gol y goles a favor.</p></section>
+<section aria-labelledby="team-title"><div class="section-head"><h2 id="team-title">Ficha de equipo</h2><label>Equipo<select id="team"></select></label></div><div id="stats" class="stats" aria-live="polite"></div><h3>Últimos cinco partidos</h3><div class="scroll"><table><thead><tr><th scope="col">Fecha</th><th scope="col">Rival</th><th scope="col">Condición</th><th scope="col">Marcador</th><th scope="col">Resultado</th></tr></thead><tbody id="form"></tbody></table></div></section>
+</div>
+<section aria-labelledby="players-title"><div class="section-head"><h2 id="players-title">Estadísticas de jugadores</h2><output id="count" aria-live="polite"></output></div>
+<div class="filters"><label>Equipo<select id="player-team"></select></label><label>Posición<select id="position"></select></label><label>Minutos mínimos<input id="mins" type="number" min="0" step="90" value="270"></label><label>Buscar jugador<input id="search" type="search" placeholder="Nombre"></label><label>Ordenar por<select id="sort"><option value="ga">Goles + asistencias</option><option value="g">Goles</option><option value="a">Asistencias</option><option value="mins">Minutos</option><option value="pm">Más/menos por 90</option></select></label></div>
+<div class="scroll"><table><thead><tr><th scope="col">Jugador</th><th scope="col">Equipo</th><th scope="col">Posición</th><th scope="col">Min.</th><th scope="col">Goles</th><th scope="col">Asist.</th><th scope="col">Tiros</th><th scope="col">+/− por 90</th></tr></thead><tbody id="players"></tbody></table></div></section>
+</div>
+<footer>Datos de partidos y jugadores al cierre de la fecha __ROUND__. <a href="https://www.sofascore.com/football/tournament/chile/primera-division/11653">Fuente SofaScore</a></footer>
+</main>
+<script id="data" type="application/json">__FUTDATA_JSON__</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const {teams,players} = JSON.parse(byId("data").textContent);
+const teamNames = Object.keys(teams).sort((a,b)=>a.localeCompare(b,"es"));
+const standings = Object.entries(teams).sort(([a,x],[b,y]) =>
+  y.pts-x.pts || (y.gf-y.ga)-(x.gf-x.ga) || y.gf-x.gf || a.localeCompare(b,"es"));
+const options = (id, values) => byId(id).replaceChildren(...values.map(value=>new Option(value,value)));
+const node = (tag,value,cls) => {
+  const element = document.createElement(tag);
+  element.textContent = value ?? "—";
+  if(cls) element.className=cls;
+  return element;
+};
+const row = (values,numericFrom=Infinity) => {
+  const tr = document.createElement("tr");
+  values.forEach((v,i)=>tr.append(node("td",v,i>=numericFrom?"num":null)));
+  return tr;
+};
+options("team",teamNames);
+options("player-team",["Todos los equipos",...teamNames]);
+options("position",["Todas las posiciones",...new Set(players.map(p=>p.pos).sort())]);
+byId("team").value=standings[0][0];
+
+function renderTeam(){
+  const selected=byId("team").value;
+  const t=teams[selected];
+  byId("standings").replaceChildren(...standings.map(([name,stat])=>{
+    const tr=row(["",stat.pj,stat.gf,stat.ga,stat.gf-stat.ga,stat.pts],1);
+    if(name===selected) tr.className="featured";
+    const choose=node("button",name,"team");
+    choose.type="button";
+    choose.addEventListener("click",()=>{
+      byId("team").value=name;
+      renderTeam();
+      byId("team").focus();
+    });
+    tr.firstChild.append(choose);
+    return tr;
+  }));
+  const cards=[["Puntos",t.pts],["Ganados",t.w],["Empatados",t.d],["Perdidos",t.l]];
+  byId("stats").replaceChildren(...cards.map(([label,value])=>{
+    const card=node("div","","stat");
+    card.append(node("b",value),node("span",label));
+    return card;
+  }));
+  byId("form").replaceChildren(...t.form.slice(0,5).map(([round,opponent,side,gf,ga,result])=>{
+    const tr=row([round,opponent,side==="home"?"Local":"Visita",gf+"–"+ga,""]);
+    tr.lastChild.append(node("span",result,"form "+result));
+    return tr;
+  }));
+}
+const fold = str => str.toLocaleLowerCase("es").normalize("NFD").replace(/\p{Diacritic}/gu,"");
+function renderPlayers(){
+  const team=byId("player-team").value;
+  const position=byId("position").value;
+  const min=Math.max(0,Number(byId("mins").value)||0);
+  const search=fold(byId("search").value.trim());
+  const key=byId("sort").value;
+  const metric=p=>key==="ga"?p.g+p.a:p[key]??-Infinity;
+  const filtered=players.filter(p=>(team==="Todos los equipos"||p.team===team)
+    &&(position==="Todas las posiciones"||p.pos===position)&&p.mins>=min&&fold(p.name).includes(search));
+  filtered.sort((a,b)=>(metric(b)-metric(a))||b.mins-a.mins||a.name.localeCompare(b.name,"es"));
+  const number=new Intl.NumberFormat("es-CL",{maximumFractionDigits:2});
+  const rows=filtered.map(p=>row([p.name,p.team,p.pos,number.format(p.mins),p.g,p.a,p.shots,p.pm===null?null:number.format(p.pm)],3));
+  if(!rows.length){
+    const empty=row(["Sin jugadores para estos filtros"]);
+    empty.firstChild.colSpan=8;
+    rows.push(empty);
+  }
+  byId("count").textContent=filtered.length+" jugadores";
+  byId("players").replaceChildren(...rows);
+}
+byId("team").addEventListener("change",renderTeam);
+for(const id of ["player-team","position","mins","search","sort"]) byId(id).addEventListener("input",renderPlayers);
+renderTeam();
+renderPlayers();
+</script>
+<script>__PLOTLY_JS__</script>
+<script>__ANALYSIS_JS__</script>
+</body></html>
