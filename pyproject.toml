@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "futval"
+version = "0.1.0"
+description = "Predicción temporal del crecimiento del valor de mercado de futbolistas"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<4",
+    "numpy>=1.26,<3",
+    "scikit-learn>=1.6,<2",
+    "joblib>=1.4,<2",
+    "threadpoolctl>=3.1",
+]
+
+[project.optional-dependencies]
+scouting = ["xgboost>=2.1,<4", "duckdb>=1.4,<2"]
+import-data = ["duckdb>=1.4,<2"]
+capture = ["beautifulsoup4>=4.12,<5", "curl_cffi>=0.12,<1"]
+research = ["boruta>=0.4,<1", "xgboost>=2.1,<4", "duckdb>=1.4,<2"]
+
+[project.scripts]
+futval = "futval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

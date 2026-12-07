@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explora proyecciones anuales de valor de mercado y evalúa perfiles de scouting en Futdata.">
+  <meta name="color-scheme" content="light">
+  <title>Futdata · Scouting de jugadores</title>
+  <style>/* SCOUTING_CSS */</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#explorar" aria-label="Futdata, inicio">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>futdata<span class="brand-period">.</span><small>Scouting</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Vista">
+        <a href="#explorar" data-view-link="explorar" aria-current="page">Explorar</a>
+        <a href="#guardados" data-view-link="guardados">Guardados <span class="nav-count" id="saved-count" hidden>0</span></a>
+        <a href="#metodologia" data-view-link="metodologia">Metodología</a>
+      </nav>
+      <span class="topbar-meta"><span></span> <span id="topbar-state"></span></span>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="pitch" aria-hidden="true">
+        <div class="pitch-frame"><span class="halfway"></span><span class="center-circle"></span><span class="box box-left"></span><span class="box box-right"></span></div>
+        <i class="pitch-dot dot-one"></i><i class="pitch-dot dot-two"></i><i class="pitch-dot dot-three"></i>
+      </div>
+      <div class="hero-copy">
+        <p class="hero-label"><span></span> <span id="hero-state"></span></p>
+        <h1 id="hero-title">Scouting de jugadores</h1>
+        <p class="hero-description">Proyecciones de valor de mercado a 12 meses.</p>
+      </div>
+      <div class="cut-control">
+        <span class="cut-label">Fecha de predicción</span>
+        <time id="cutoff"></time>
+        <span id="horizon-text"></span>
+      </div>
+    </section>
+
+    <section id="catalog-view" aria-labelledby="catalog-title">
+      <div class="overview" id="overview" aria-label="Cobertura del corte"></div>
+      <div class="workspace">
+        <section class="filters" aria-labelledby="filters-title">
+          <div class="filter-heading">
+            <h2 id="filters-title">Filtros</h2>
+            <button class="text-button" id="reset" type="button">Limpiar</button>
+          </div>
+          <div class="field">
+            <label for="query">Buscar jugador o club</label>
+            <span class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="query" placeholder="Ej. Vicente Pizarro" autocomplete="off"></span>
+          </div>
+          <div class="field"><label for="league">Liga</label><select id="league"></select></div>
+          <div class="field"><label for="club">Club al corte</label><select id="club"></select></div>
+          <div class="field"><label for="position">Posición</label><select id="position"></select></div>
+          <div class="field"><label for="nationality">Nacionalidad</label><select id="nationality"></select></div>
+          <fieldset class="field range"><legend>Edad</legend>
+            <div class="bounds">
+              <label>Desde<input type="number" id="age-min" min="0" max="99" step="1" placeholder="Ej. 18"></label>
+              <label>Hasta<input type="number" id="age-max" min="0" max="99" step="1" placeholder="Ej. 24"></label>
+            </div>
+          </fieldset>
+          <fieldset class="field range"><legend>Tasación en euros</legend>
+            <div class="bounds">
+              <label>Desde<input type="number" id="price-min" min="0" step="1" placeholder="0"></label>
+              <label>Hasta<input type="number" id="price-max" min="0" step="1" placeholder="1.000.000"></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="min-gain">Subida estimada mínima</label>
+            <select id="min-gain">
+              <option value="">Cualquier cambio</option>
+              <option value="positive">Solo subidas</option>
+              <option value="0.10">+10% o más</option>
+              <option value="0.25">+25% o más</option>
+              <option value="0.50">+50% o más</option>
+              <option value="1">Duplicar valor (+100%)</option>
+            </select>
+          </div>
+          <p id="range-error" class="range-error" role="status" hidden>El valor «Desde» debe ser menor o igual que «Hasta».</p>
+        </section>
+        <section class="results" aria-labelledby="catalog-title">
+          <div class="results-heading">
+            <div>
+              <h2 id="catalog-title">Jugadores</h2>
+              <p id="result-count" aria-live="polite"></p>
+            </div>
+            <div class="field sort-field">
+              <label for="order">Ordenar por</label>
+              <select id="order">
+                <option value="gain">Mayor cambio estimado (%)</option>
+                <option value="euroGain">Mayor cambio estimado (€)</option>
+                <option value="up">Prob. de cualquier subida</option>
+                <option value="p50">Prob. de subir ≥50%</option>
+                <option value="p100">Prob. de duplicar valor</option>
+                <option value="value">Valor al corte ↓</option>
+                <option value="affordable">Valor al corte ↑</option>
+                <option value="young">Menor edad</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-label="Tabla de jugadores, desplazable">
+            <table>
+              <thead><tr>
+                <th scope="col">Jugador</th><th scope="col">Liga</th><th scope="col">Pos.</th><th scope="col" class="num">Edad</th>
+                <th scope="col" class="num">Tasación</th>
+                <th id="probability-heading" scope="col" class="num">Prob. de subir</th>
+                <th scope="col" class="num" title="Estimación central del cambio de valor a 12 meses">Cambio central</th>
+                <th scope="col" class="save-column"><span class="sr-only">Guardar jugador</span></th>
+              </tr></thead>
+              <tbody id="player-rows"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="empty" hidden>
+            <span class="empty-symbol" aria-hidden="true"></span>
+            <h3 id="empty-title"></h3>
+            <p id="empty-description"></p>
+            <button type="button" class="button" id="empty-action"></button>
+          </div>
+          <div class="pagination" id="pagination">
+            <span id="page-range"></span>
+            <div>
+              <button type="button" class="pager" id="previous" aria-label="Página anterior">←</button>
+              <span id="page-label"></span>
+              <button type="button" class="pager" id="next" aria-label="Página siguiente">→</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="methods-view" class="methods" aria-labelledby="methods-title" hidden>
+      <div class="methods-intro">
+        <div><h2 id="methods-title">Metodología y resultados</h2>
+        <p id="method-period"></p></div>
+        <div class="field method-cut" id="method-cut-wrap"><label for="method-cut">Corte evaluado</label><select id="method-cut"></select></div>
+      </div>
+      <article class="card method-card model-context" id="forecast-method">
+        <h3>Cómo se calcula el pronóstico vigente</h3>
+        <p id="forecast-scope"></p>
+        <p>Compara la edad, la posición, la liga y la valoración publicada. También evalúa la evolución de valor del último año, cuando existe una tasación anterior. Los planteles históricos se reconstruyen con partidos, traspasos y valoraciones fechados. Los jugadores pueden entrar aunque su torneo siga en curso. Solo se entrenan con resultados cuyo horizonte de 12 meses ya terminó.</p>
+        <p id="forecast-history"></p>
+        <p>Las métricas corresponden a la prueba histórica seleccionada arriba. El resultado del pronóstico vigente se podrá medir cuando se cumpla su horizonte. La tasación de Transfermarkt es una referencia de mercado.</p>
+      </article>
+      <div class="metric-grid" id="metric-grid"></div>
+      <article class="card method-card cohort-card" id="cohort-card" hidden>
+        <h3>Evaluación para menores de 25 años y menos de €1 M</h3>
+        <p id="cohort-result"></p>
+      </article>
+      <div class="methods-grid">
+        <article class="card method-card">
+          <h3>¿Quiénes subieron de valor?</h3>
+          <p>Una subida ocurre cuando la última tasación publicada al cumplirse los 12 meses supera la tasación disponible al corte inicial.</p>
+          <div id="classifier-results"></div>
+        </article>
+        <article class="card method-card">
+          <h3>¿Cuánto cambió el valor?</h3>
+          <p>El error absoluto medio mide la distancia entre el cambio estimado y el observado, en puntos porcentuales.</p>
+          <div id="regressor-results"></div>
+        </article>
+      </div>
+      <article class="card method-card coverage" aria-labelledby="jump-title">
+        <div class="coverage-head">
+          <div><h3 id="jump-title">Detección de subidas fuertes</h3>
+          <p>Evaluación del ranking por probabilidad y de las estimaciones de cambio.</p></div>
+          <div class="field method-cut"><label for="jump-league">Liga evaluada</label><select id="jump-league"></select></div>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Detección de subidas fuertes, desplazable">
+          <table class="coverage-table">
+            <thead><tr>
+              <th scope="col">Subida</th><th scope="col" class="num">Ocurrió en</th>
+              <th scope="col" class="num">Aciertos entre primeros</th><th scope="col" class="num">Aciertos / estimaciones sobre el umbral</th>
+              <th scope="col" class="num">AP</th>
+            </tr></thead>
+            <tbody id="jump-results"></tbody>
+          </table>
+        </div>
+      </article>
+      <article class="card method-card coverage">
+        <div class="coverage-head">
+          <div><h3>Cobertura por liga</h3><p>Tamaño de muestra y aciertos del clasificador de subida.</p></div>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Métricas por liga, desplazable">
+          <table class="coverage-table">
+            <thead><tr><th scope="col">Liga</th><th scope="col" class="num">Evaluados</th><th scope="col" class="num">Subieron</th><th scope="col" class="num">Marcados</th><th scope="col" class="num">Aciertos</th><th scope="col" class="num">Precisión</th><th scope="col" class="num">Detección</th></tr></thead>
+            <tbody id="league-results"></tbody>
+          </table>
+        </div>
+      </article>
+      <div class="methods-grid">
+        <article class="card method-card sources">
+          <h3>Fuentes y alcance</h3>
+          <p><strong>Transfermarkt</strong> aporta las plantillas vigentes, nacionalidades y tasaciones. Las nacionalidades solo se usan para filtrar. <strong>SofaScore</strong> y los historiales de transferencias y valoraciones ayudan a reconstruir la pertenencia a clubes y ligas en las pruebas históricas.</p>
+          <p>Las proyecciones vigentes usan variables que pudieron medirse de la misma manera en la captura y en las pruebas. Una tasación antigua puede seguir vigente si el proveedor no publica otra.</p>
+        </article>
+        <article class="card method-card sources">
+          <h3>Cómo leer las predicciones</h3>
+          <p>Cada prueba usa un corte posterior al entrenamiento. Solo entran al entrenamiento resultados cuyo horizonte ya había terminado. La selección de hiperparámetros y del umbral de «Sube» se hace en cortes previos.</p>
+          <p>El clasificador estima la probabilidad de cualquier subida. El regresor muestra el cambio central de valor. Se entrena por error absoluto, que favorece estimaciones cercanas al caso típico. Los errores históricos del regresor producen el rango del 80%. Cada probabilidad de subida de al menos 25%, 50% y 100% se entrena directamente contra ese umbral.</p>
+        </article>
+      </div>
+    </section>
+
+    <noscript><p class="noscript">Activa JavaScript para usar los filtros y abrir las fichas.</p></noscript>
+    <footer class="footer"><span>Futdata Scouting</span><span>Datos de SofaScore y Transfermarkt</span></footer>
+  </main>
+
+  <dialog id="player-dialog" class="player-dialog" aria-labelledby="detail-title">
+    <div class="drawer-head">
+      <span>Ficha de jugador</span>
+      <form method="dialog"><button class="icon-button" aria-label="Cerrar ficha" autofocus>×</button></form>
+    </div>
+    <div id="player-detail"></div>
+  </dialog>
+  <script type="application/json" id="scouting-data">/* SCOUTING_DATA */</script>
+  <script>/* SCOUTING_JS */</script>
+</body>
+</html>
+

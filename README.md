@@ -1,41 +1,67 @@
-# FutData
+# FutVal
 
-Análisis de jugadores de la Liga de Primera de Chile y modelos de predicción de fútbol.
+Modelo de scouting que estima, para cada jugador de 13 ligas de Europa y Sudamérica, cuánto cambiará su tasación de Transfermarkt en los próximos 12 meses y con qué probabilidad subirá. Combina datos de mercado (edad, tasación, evolución reciente, liga, posición) con el rendimiento de los últimos 12 meses en SofaScore.
 
-## Dashboard de la Liga Chilena
+El resultado se explora en un visor HTML con filtros por liga, club, nacionalidad, posición, edad y tasación.
 
-Abre [apps/liga_chilena/web/index.html](apps/liga_chilena/web/index.html) en el navegador. El HTML incluye el corte de la fecha 29 de 2026, con 232 partidos de SofaScore. Se puede usar sin instalar Python y sin conexión. Incluye gráficos de más/menos, producción ofensiva, radar y perfiles similares, goles por minuto, sustituciones, infravalorados y el mejor XI. Para actualizarlo, ejecuta el pipeline de la liga.
+## Instalación
+
+Desde la raíz del repo, con Python 3.11 o posterior:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[scouting,capture,research]"
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+| Extra | Para qué |
+| --- | --- |
+| `scouting` | Entrenar el modelo vigente (XGBoost, DuckDB). |
+| `capture` | Descargar plantillas y partidos. |
+| `research` | Estudios históricos (Boruta, búsqueda de hiperparámetros). |
+
+## Flujo vigente
+
+Los datos (`data/`) y los resultados (`artifacts/`) se guardan solo en local y no se versionan.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py scripts/capture_current_squads.py --cutoff 2026-12-05 --output data/sources/transfermarkt-current-2026-12-05.json
+& $py scripts/capture_sofascore_matches.py --from 2021-01-01 --until 2026-12-05
+& $py scripts/train_current_scouting.py --snapshot data/sources/transfermarkt-current-2026-12-05.json
+& $py scripts/build_scouting_dashboard.py
+```
+
+Salidas:
+
+- `artifacts/scouting/index.html`: el visor.
+- `artifacts/scouting-current/current.csv`: el pronóstico por jugador.
+- `artifacts/scouting-current/current_summary.json`: la evaluación histórica y la cobertura.
+
+La metodología, la evaluación y las reglas temporales están en [docs/scouting-vigente.md](docs/scouting-vigente.md).
 
 ## Estructura
 
 | Ruta | Contenido |
 | --- | --- |
-| `apps/liga_chilena/data/raw/` | Datos fuente por partido. Cada ID contiene metadatos, alineaciones e incidencias de SofaScore. |
-| `apps/liga_chilena/data/processed/` | Estadísticas y más/menos por jugador y partido. |
-| `apps/liga_chilena/reports/` | Tablas agregadas para el dashboard y gráficos históricos en `archive/`. |
-| `apps/liga_chilena/src/` | Descarga, validación, cálculo, plantilla y exportación a HTML. |
-| `apps/liga_chilena/web/` | Dashboard HTML listo para abrir. |
-| `apps/liga_chilena/colo_colo_plus_minus/` | Análisis histórico de Colo-Colo, con sus propios datos e informes. |
-| `apps/predictions/src/` | Procesamiento, entrenamiento, predicción y cuotas. |
-| `apps/predictions/files/` | Datos, características, modelos y resultados del pipeline de predicciones. |
-| `apps/predictions/experiments/` | Muestras archivadas y pruebas de acceso a SofaScore. |
-| `docs/` | Instrucciones para reproducir los flujos. |
+| `src/futval/` | Paquete: construcción de paneles, variables, modelos y la línea de comandos `futval`. |
+| `scripts/` | Captura de datos, entrenamiento del modelo vigente, auditorías y generación del visor. |
+| `dashboard/` | Plantilla, estilos y lógica del visor. |
+| `tests/` | Pruebas con datos sintéticos. |
+| `docs/` | Metodología y estudios. |
+| `data/` | Fuentes locales. Formato de los CSV en [data/README.md](data/README.md). |
 
-## Entorno de trabajo
+## Estudios anteriores
 
-Desde la raíz del repositorio, en PowerShell con Python 3.12 instalado:
+Estas páginas documentan experimentos que llevaron al modelo vigente. Se conservan como referencia.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-## Reproducir el HTML
-
-```powershell
-.\.venv\Scripts\python.exe apps\liga_chilena\src\run_pipeline.py --through-round 29
-```
-
-El comando valida la cobertura del corte, regenera las tablas y escribe `apps/liga_chilena/web/index.html`. Para descargar datos faltantes de SofaScore, consulta [la guía de los pipelines](docs/pipelines.md).
-
-El [dashboard de predicciones](apps/predictions/dashboard_streamlit.py) y la [versión Streamlit de la Liga Chilena](apps/liga_chilena/dashboard.py) están descritos en la misma guía.
+| Documento | Tema |
+| --- | --- |
+| [modelo.md](docs/modelo.md) | Primer diseño: subida de 25% a 6 meses con `futval build/train/rank`. |
+| [snapshot.md](docs/snapshot.md) | Snapshot público de Transfermarkt y sus cortes. |
+| [estudio-variables.md](docs/estudio-variables.md) | Variables por posición, Boruta e hiperparámetros. |
+| [auditoria-afiliacion.md](docs/auditoria-afiliacion.md) | Reconstrucción del club al corte. |
+| [piloto-sofascore.md](docs/piloto-sofascore.md) | Métricas de partido, más/menos, lesiones y contexto. |
+| [cobertura-internacional.md](docs/cobertura-internacional.md) | Ampliación a 13 ligas. |
+| [modelo-anual.md](docs/modelo-anual.md) | Primer modelo a 12 meses. |
+| [valor-publicado.md](docs/valor-publicado.md) | Regla del último valor publicado y cruce de la liga chilena. |
